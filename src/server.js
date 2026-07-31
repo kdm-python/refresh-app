@@ -7,6 +7,8 @@ const healthRouter = require("./routes/health");
 const usersRouter = require("./routes/users");
 const app = express();
 
+app.use(express.json());
+
 const PORT = process.env.PORT || 3000;
 
 app.use((req, res, next) => {

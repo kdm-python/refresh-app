@@ -8,3 +8,64 @@ const getUserById = (id) => {
   return db.prepare("SELECT * FROM users WHERE id = ?").get(id);
 };
 
+const createUser = (user) => {
+  const statement = db.prepare(
+    `
+    INSERT INTO users (name, email)
+        VALUES (?, ?)
+    `,
+  );
+
+  const result = statement.run(user.name, user.email);
+
+  return {
+    id: result.lastInsertRowId,
+    name: user.name,
+    email: user.email,
+  };
+};
+
+const updateUser = (id, user) => {
+  const existingUser = getUserById(id);
+
+  if (!existingUser) {
+    return 0; // User not found
+  }
+
+  const statement = db.prepare(
+    `
+        UPDATE users
+        SET name = ?, email = ?
+        WHERE id = ?
+        `,
+  );
+
+  const result = statement.run(
+    user.name || existingUser.name,
+    user.email || existingUser.email,
+    id,
+  );
+
+  return result.changes;
+};
+
+const deleteUser = (id) => {
+  const statement = db.prepare(
+    `
+        DELETE FROM users
+        WHERE id = ?
+        `,
+  );
+
+  const result = statement.run(id);
+
+  return result.changes;
+};
+
+module.exports = {
+  getAllUsers,
+  getUserById,
+  createUser,
+  deleteUser,
+  updateUser,
+};

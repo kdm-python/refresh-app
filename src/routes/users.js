@@ -1,25 +1,16 @@
-const usersService = require("../controllers/userController");
+const userController = require("../controllers/userController");
 
 const express = require("express");
 const router = express.Router();
 
-const db = require("../db/database");
-// const users = db.prepare("SELECT * FROM users").all();
+router.get("/", userController.getAllUsers);
 
-router.get("/", (req, res) => {
-  const users = usersController.getAllUsers();
-  res.json(users);
-});
+router.get("/:id", userController.getUserById);
 
-router.get("/:id", (req, res) => {
-  const userId = parseInt(req.params.id, 10);
-  const user = usersController.getUserById(userId);
+router.post("/", userController.createUser);
 
-  if (user) {
-    res.json(user);
-  } else {
-    res.status(404).json({ error: "User not found" });
-  }
-});
+router.put("/:id", userController.updateUser);
+
+router.delete("/:id", userController.deleteUser);
 
 module.exports = router;
