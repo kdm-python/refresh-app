@@ -3,7 +3,8 @@ require("dotenv").config();
 // const morgan = require("morgan");
 
 const express = require("express");
-const middleware = require("./middleware/middleware");
+const middleware = require("./middleware");
+const adminRouter = require("./routes/admin");
 
 const healthRouter = require("./routes/health");
 const usersRouter = require("./routes/users");
@@ -12,14 +13,27 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
+// parsing
 app.use(express.json());
 
+// global middleware
 app.use(middleware.logger);
+app.use(middleware.requestId);
 
+// routes
 app.use("/api", healthRouter);
 app.use("/api/users", usersRouter);
 
-app.use(middleware.errorHandle);
+app.use("/api/admin", adminRouter);
+
+// Validate user
+app.use(middleware.validateUser);
+
+// 404 handler
+app.use(middleware.notFound);
+
+// error handler
+app.use(middleware.errorHandler);
 
 app.get("/", (req, res) => {
   res.send("<h1>Refresh app running</h1>");
