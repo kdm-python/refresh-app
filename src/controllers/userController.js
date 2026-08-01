@@ -8,14 +8,19 @@ const getAllUsers = (req, res) => {
   res.json(users);
 };
 
-const getUserById = (req, res) => {
-  const userId = parseInt(req.params.id, 10);
-  const user = usersService.getUserById(userId);
+const getUserById = (req, res, next) => {
+  try {
+    const userId = parseInt(req.params.id, 10);
+    const user = usersService.getUserById(userId);
 
-  if (user) {
-    res.json(user);
-  } else {
-    res.status(404).json({ error: "User not found" });
+    if (user) {
+      res.json(user);
+    } else {
+      res.status(404).json({ error: "User not found" });
+    }
+
+  } catch (err) {
+    next(err);
   }
 };
 

@@ -8,6 +8,10 @@ const getUserById = (id) => {
   return db.prepare("SELECT * FROM users WHERE id = ?").get(id);
 };
 
+// const getUserById = (id) => {
+//     throw new Error("Testing error middleware");
+// };
+
 const createUser = (user) => {
   const statement = db.prepare(
     `
