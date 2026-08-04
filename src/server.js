@@ -4,8 +4,8 @@ require("dotenv").config();
 
 const express = require("express");
 const middleware = require("./middleware");
-const adminRouter = require("./routes/admin");
 
+const adminRouter = require("./routes/admin");
 const healthRouter = require("./routes/health");
 const usersRouter = require("./routes/users");
 
@@ -18,16 +18,12 @@ app.use(express.json());
 
 // global middleware
 app.use(middleware.logger);
-app.use(middleware.requestId);
+//app.use(middleware.requestId);
 
 // routes
 app.use("/api", healthRouter);
 app.use("/api/users", usersRouter);
-
 app.use("/api/admin", adminRouter);
-
-// Validate user
-app.use(middleware.validateUser);
 
 // 404 handler
 app.use(middleware.notFound);

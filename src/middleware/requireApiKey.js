@@ -1,4 +1,4 @@
-const validateUser = (req, res, next) => {
+const requireApiKey = (req, res, next) => {
   const key = req.headers["x-api-key"];
 
   if (key !== "secret123") {
@@ -11,5 +11,5 @@ const validateUser = (req, res, next) => {
 };
 
 module.exports = {
-  validateUser,
+  requireApiKey,
 };
