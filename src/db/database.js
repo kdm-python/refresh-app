@@ -12,4 +12,16 @@ db.prepare(
 `,
 ).run();
 
+db.prepare(
+  `
+  CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT,
+    content TEXT,
+    authorId INTEGER,
+    FOREIGN KEY (authorId) REFERENCES users(id)
+  )
+`,
+).run();
+
 module.exports = db;

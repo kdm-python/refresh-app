@@ -1,7 +1,5 @@
 const usersService = require("../services/usersService");
 
-const db = require("../db/database");
-
 const getAllUsers = (req, res) => {
   const users = usersService.getAllUsers();
 

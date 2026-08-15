@@ -8,6 +8,7 @@ const middleware = require("./middleware");
 const adminRouter = require("./routes/admin");
 const healthRouter = require("./routes/health");
 const usersRouter = require("./routes/users");
+const postsRouter = require("./routes/posts");
 
 const app = express();
 
@@ -20,9 +21,13 @@ app.use(express.json());
 app.use(middleware.logger);
 //app.use(middleware.requestId);
 
+console.log("notFound:", middleware.notFound);
+console.log("errorHandler:", middleware.errorHandler);
+
 // routes
 app.use("/api", healthRouter);
 app.use("/api/users", usersRouter);
+app.use("/api/posts", postsRouter);
 app.use("/api/admin", adminRouter);
 
 // 404 handler

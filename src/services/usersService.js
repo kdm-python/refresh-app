@@ -33,7 +33,8 @@ const updateUser = (id, user) => {
   const existingUser = getUserById(id);
 
   if (!existingUser) {
-    return 0; // User not found
+    throw new Error("User not found");
+    // return 0; // User not found
   }
 
   const statement = db.prepare(
