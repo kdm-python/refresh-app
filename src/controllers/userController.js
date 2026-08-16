@@ -16,7 +16,6 @@ const getUserById = (req, res, next) => {
     } else {
       res.status(404).json({ error: "User not found" });
     }
-
   } catch (err) {
     next(err);
   }
@@ -72,10 +71,25 @@ const deleteUser = (req, res) => {
   }
 };
 
+const getUserPosts = (req, res) => {
+  const authorId = parseInt(req.params.id, 10);
+
+  const posts = usersService.getUserPosts(authorId);
+
+  if (posts) {
+    res.json(posts);
+  } else {
+    res.status(404).json({
+      error: "User not found",
+    });
+  }
+};
+
 module.exports = {
   getAllUsers,
   getUserById,
   createUser,
   updateUser,
   deleteUser,
+  getUserPosts,
 };

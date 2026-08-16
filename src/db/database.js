@@ -16,9 +16,9 @@ db.prepare(
   `
   CREATE TABLE IF NOT EXISTS posts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT,
-    content TEXT,
-    authorId INTEGER,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    authorId INTEGER NOT NULL,
     FOREIGN KEY (authorId) REFERENCES users(id)
   )
 `,

@@ -67,10 +67,29 @@ const deleteUser = (id) => {
   return result.changes;
 };
 
+const getUserPosts = (authorId) => {
+  // Check if the user exists
+  const user = getUserById(authorId);
+  if (!user) {
+    return null; // User not found
+  }
+
+  return db
+    .prepare(
+      `
+      SELECT posts.id, posts.title, posts.content, posts.authorId
+      FROM posts
+      WHERE posts.authorId = ?
+    `,
+    )
+    .all(authorId);
+};
+
 module.exports = {
   getAllUsers,
   getUserById,
   createUser,
   deleteUser,
   updateUser,
+  getUserPosts,
 };

@@ -22,6 +22,30 @@ const getPostById = (req, res, next) => {
   }
 };
 
+const getPostsByAuthor = (req, res, next) => {
+  try {
+    const authorId = parseInt(req.params.id, 10);
+    
+    if (!authorId) {
+      res.status(400).json({ error: "No author ID provided" });
+    }
+
+    if (!usersService.getUserById(authorId)) {
+      return res.status(404).json({ error: "Author ID does not exist" });
+    }
+
+    const posts = postsService.getPostsByAuthor(authorId);
+
+    if (posts) {
+      res.json(posts);
+    } else {
+      res.status(404).json({ error: "This user has no posts" });
+    }
+  } catch (err) {
+    next(err);
+  }
+}
+
 const createPost = (req, res) => {
   const { title, content, authorId } = req.body;
 
@@ -85,6 +109,7 @@ const deletePost = (req, res) => {
 module.exports = {
   getAllPosts,
   getPostById,
+  getPostsByAuthor,
   createPost,
   updatePost,
   deletePost,

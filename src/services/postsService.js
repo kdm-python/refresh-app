@@ -1,42 +1,81 @@
 const db = require("../db/database");
 
+const POST_SELECT = `
+  SELECT
+    posts.id,
+    posts.title,
+    posts.content,
+    posts.authorId,
+    users.name AS author
+  FROM posts
+  JOIN users ON posts.authorId = users.id
+`;
+
 const getAllPosts = () => {
-  return db.prepare("SELECT * FROM posts").all();
+  return db
+    .prepare(
+      `
+      ${POST_SELECT}
+      ORDER BY posts.id DESC
+    `,
+    )
+    .all();
 };
 
 const getPostById = (id) => {
-  return db.prepare("SELECT * FROM posts WHERE id = ?").get(id);
+  return db
+    .prepare(
+      `
+      ${POST_SELECT}
+      WHERE posts.id = ?
+    `,
+    )
+    .get(id);
 };
 
-const createPost = (post) => {
-  const statement = db.prepare(
-    `
-    INSERT INTO posts (title, content, authorId)
-        VALUES (?, ?, ?)
+const getPostsByAuthor = (authorId) => {
+  return db
+    .prepare(
+      `
+      ${POST_SELECT}
+      WHERE posts.authorId = ?
     `,
-  );
+    )
+    .all(authorId);
+};
 
-  const result = statement.run(post.title, post.content, post.authorId);
+const createPost = ({ title, content, authorId }) => {
+  if (!title || !content || !authorId) {
+    throw new Error("title, content and authorId are required");
+  }
 
-  return {
-    id: result.lastInsertRowId,
-    title: post.title,
-    content: post.content,
-    authorId: post.authorId,
-  };
+  const result = db
+    .prepare(
+      `
+      INSERT INTO posts (title, content, authorId)
+      VALUES (?, ?, ?)
+    `,
+    )
+    .run(title, content, authorId);
+
+  return getPostById(result.lastInsertRowid);
 };
 
 const deletePost = (id) => {
-  const statement = db.prepare(
-    `
-        DELETE FROM posts
-        WHERE id = ?
-        `,
-  );
+  const result = db
+    .prepare(
+      `
+      DELETE FROM posts
+      WHERE id = ?
+    `,
+    )
+    .run(id);
 
-  const result = statement.run(id);
+  if (result.changes === 0) {
+    throw new Error("Post not found");
+  }
 
-  return result.changes;
+  return { id };
 };
 
 const updatePost = (id, post) => {
@@ -46,27 +85,25 @@ const updatePost = (id, post) => {
     throw new Error("Post not found");
   }
 
-  const statement = db.prepare(
+  const title = post.title ?? existingPost.title;
+  const content = post.content ?? existingPost.content;
+  const authorId = post.authorId ?? existingPost.authorId;
+
+  db.prepare(
     `
-        UPDATE posts
-        SET title = ?, content = ?, authorId = ?
-        WHERE id = ?
-    `,
-  );
+    UPDATE posts
+    SET title = ?, content = ?, authorId = ?
+    WHERE id = ?
+  `,
+  ).run(title, content, authorId, id);
 
-  const result = statement.run(
-    post.title || existingPost.title,
-    post.content || existingPost.content,
-    post.authorId || existingPost.authorId,
-    id,
-  );
-
-  return result.changes;
+  return getPostById(id);
 };
 
 module.exports = {
   getAllPosts,
   getPostById,
+  getPostsByAuthor,
   createPost,
   deletePost,
   updatePost,
