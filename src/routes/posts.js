@@ -7,8 +7,6 @@ router.get("/", postController.getAllPosts);
 
 router.get("/:id", postController.getPostById);
 
-router.get("/user/:id", postController.getPostsByAuthor);
-
 router.post("/", postController.createPost);
 
 router.put("/:id", postController.updatePost);

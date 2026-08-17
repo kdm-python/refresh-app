@@ -1,4 +1,6 @@
 const db = require("../db/database");
+const NotFoundError = require("../errors/NotFoundError");
+const UniqueError = require("../errors/UniqueError");
 
 const getAllUsers = () => {
   return db.prepare("SELECT * FROM users").all();
@@ -8,24 +10,67 @@ const getUserById = (id) => {
   return db.prepare("SELECT * FROM users WHERE id = ?").get(id);
 };
 
-// const getUserById = (id) => {
-//     throw new Error("Testing error middleware");
-// };
+const checkUniqueUser = (name, email, excludeId = null) => {
+  const existingUser = db
+    .prepare(
+      `
+      SELECT id, name, email
+      FROM users
+      WHERE (name = ? OR email = ?)
+      AND (? IS NULL OR id != ?)
+      `,
+    )
+    .get(name, email, excludeId, excludeId);
+
+  if (!existingUser) {
+    return;
+  }
+
+  if (existingUser.name === name) {
+    throw new UniqueError(`'${name}' already exists`);
+  }
+
+  if (existingUser.email === email) {
+    throw new UniqueError(`'${email}' already exists`);
+  }
+};
+
+const getUserPosts = (userId) => {
+  const user = getUserById(userId);
+
+  if (!user) {
+    throw new NotFoundError("User not found");
+  }
+
+  return db
+    .prepare(
+      `
+      SELECT *
+      FROM posts
+      WHERE authorId = ?
+      `,
+    )
+    .all(userId);
+};
 
 const createUser = (user) => {
-  const statement = db.prepare(
-    `
-    INSERT INTO users (name, email)
-        VALUES (?, ?)
-    `,
-  );
+  const { name, email } = user;
 
-  const result = statement.run(user.name, user.email);
+  checkUniqueUser(name, email);
+
+  const result = db
+    .prepare(
+      `
+      INSERT INTO users (name, email)
+      VALUES (?, ?)
+      `,
+    )
+    .run(name, email);
 
   return {
-    id: result.lastInsertRowId,
-    name: user.name,
-    email: user.email,
+    id: result.lastInsertRowid,
+    name,
+    email,
   };
 };
 
@@ -33,56 +78,40 @@ const updateUser = (id, user) => {
   const existingUser = getUserById(id);
 
   if (!existingUser) {
-    throw new Error("User not found");
-    // return 0; // User not found
+    throw new NotFoundError("User not found");
   }
 
-  const statement = db.prepare(
+  const name = user.name ?? existingUser.name;
+  const email = user.email ?? existingUser.email;
+
+  checkUniqueUser(name, email, id);
+
+  db.prepare(
     `
-        UPDATE users
-        SET name = ?, email = ?
-        WHERE id = ?
-        `,
-  );
+    UPDATE users
+    SET name = ?, email = ?
+    WHERE id = ?
+    `,
+  ).run(name, email, id);
 
-  const result = statement.run(
-    user.name || existingUser.name,
-    user.email || existingUser.email,
-    id,
-  );
-
-  return result.changes;
+  return getUserById(id);
 };
 
 const deleteUser = (id) => {
-  const statement = db.prepare(
-    `
-        DELETE FROM users
-        WHERE id = ?
-        `,
-  );
-
-  const result = statement.run(id);
-
-  return result.changes;
-};
-
-const getUserPosts = (authorId) => {
-  // Check if the user exists
-  const user = getUserById(authorId);
-  if (!user) {
-    return null; // User not found
-  }
-
-  return db
+  const result = db
     .prepare(
       `
-      SELECT posts.id, posts.title, posts.content, posts.authorId
-      FROM posts
-      WHERE posts.authorId = ?
-    `,
+      DELETE FROM users
+      WHERE id = ?
+      `,
     )
-    .all(authorId);
+    .run(id);
+
+  if (result.changes === 0) {
+    throw new NotFoundError("User not found");
+  }
+
+  return { id };
 };
 
 module.exports = {

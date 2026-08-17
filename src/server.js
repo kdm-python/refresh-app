@@ -21,9 +21,6 @@ app.use(express.json());
 app.use(middleware.logger);
 //app.use(middleware.requestId);
 
-console.log("notFound:", middleware.notFound);
-console.log("errorHandler:", middleware.errorHandler);
-
 // routes
 app.use("/api", healthRouter);
 app.use("/api/users", usersRouter);

@@ -43,6 +43,13 @@ const createUser = (req, res) => {
 const updateUser = (req, res) => {
   const id = parseInt(req.params.id, 10);
 
+  // Check name, email or both are provided in the request body
+  if (!req.body.name && !req.body.email) {
+    return res.status(400).json({
+      error: "Name or email is required",
+    });
+  }
+
   const updated = usersService.updateUser(id, req.body);
 
   if (updated) {

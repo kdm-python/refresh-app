@@ -6,11 +6,25 @@ const users = [
   { name: "Kyle", email: "kyle@kdm.co.uk" },
 ];
 
-const insert = db.prepare("INSERT INTO users (name, email) VALUES (?, ?)");
+const posts = [
+  { title: "title", content: "content", authorId: 1 },
+  { title: "title two", content: "content two", authorId: 1 },
+  { title: "title three", content: "content three", authorId: 2 },
+]
+
+const insertUsers = db.prepare("INSERT INTO users (name, email) VALUES (?, ?)");
+const insertPosts = db.prepare("INSERT INTO posts (title, content, authorId) VALUES (?, ?, ?)");
 
 users.forEach((u) => {
-  insert.run(u.name, u.email);
+  insertUsers.run(u.name, u.email);
 });
 
-const users_db = db.prepare("SELECT * FROM users").all();
-console.log("Seeded users:", users_db);
+posts.forEach((p) => {
+  insertPosts.run(p.title, p.content, p.authorId);
+});
+
+const userRecords = db.prepare("SELECT * FROM users").all();
+const postRecords = db.prepare("SELECT * FROM posts").all();
+
+console.log("Seeded users:", userRecords);
+console.log("Seeded posts:", postRecords);

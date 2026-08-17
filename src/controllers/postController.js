@@ -1,5 +1,4 @@
 const postsService = require("../services/postsService");
-const usersService = require("../services/usersService");
 
 const getAllPosts = (req, res) => {
   const posts = postsService.getAllPosts();
@@ -22,42 +21,12 @@ const getPostById = (req, res, next) => {
   }
 };
 
-const getPostsByAuthor = (req, res, next) => {
-  try {
-    const authorId = parseInt(req.params.id, 10);
-    
-    if (!authorId) {
-      res.status(400).json({ error: "No author ID provided" });
-    }
-
-    if (!usersService.getUserById(authorId)) {
-      return res.status(404).json({ error: "Author ID does not exist" });
-    }
-
-    const posts = postsService.getPostsByAuthor(authorId);
-
-    if (posts) {
-      res.json(posts);
-    } else {
-      res.status(404).json({ error: "This user has no posts" });
-    }
-  } catch (err) {
-    next(err);
-  }
-}
-
 const createPost = (req, res) => {
   const { title, content, authorId } = req.body;
 
   if (!title || !content || !authorId) {
     return res.status(400).json({
       error: "Title, content and author ID are required",
-    });
-  }
-
-  if (!usersService.getUserById(authorId)) {
-    return res.status(400).json({
-      error: "Author ID does not exist",
     });
   }
 
@@ -77,6 +46,12 @@ const createPost = (req, res) => {
 
 const updatePost = (req, res) => {
   const id = parseInt(req.params.id, 10);
+
+  if (!req.body.title && !req.body.content) {
+    return res.status(400).json({
+      error: "Title or content is required",
+    });
+  }
 
   const updated = postsService.updatePost(id, req.body);
 
@@ -109,7 +84,6 @@ const deletePost = (req, res) => {
 module.exports = {
   getAllPosts,
   getPostById,
-  getPostsByAuthor,
   createPost,
   updatePost,
   deletePost,

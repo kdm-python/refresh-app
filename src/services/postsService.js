@@ -1,4 +1,6 @@
 const db = require("../db/database");
+const usersService = require("./usersService");
+const NotFoundError = require("../errors/NotFoundError");
 
 const POST_SELECT = `
   SELECT
@@ -33,20 +35,10 @@ const getPostById = (id) => {
     .get(id);
 };
 
-const getPostsByAuthor = (authorId) => {
-  return db
-    .prepare(
-      `
-      ${POST_SELECT}
-      WHERE posts.authorId = ?
-    `,
-    )
-    .all(authorId);
-};
-
 const createPost = ({ title, content, authorId }) => {
-  if (!title || !content || !authorId) {
-    throw new Error("title, content and authorId are required");
+
+  if (!usersService.getUserById(authorId)) {
+    throw new NotFoundError("Author ID does not exist");
   }
 
   const result = db
@@ -62,7 +54,8 @@ const createPost = ({ title, content, authorId }) => {
 };
 
 const deletePost = (id) => {
-  const result = db
+
+   const result = db
     .prepare(
       `
       DELETE FROM posts
@@ -72,7 +65,7 @@ const deletePost = (id) => {
     .run(id);
 
   if (result.changes === 0) {
-    throw new Error("Post not found");
+    throw new NotFoundError("Post not found");
   }
 
   return { id };
@@ -103,7 +96,6 @@ const updatePost = (id, post) => {
 module.exports = {
   getAllPosts,
   getPostById,
-  getPostsByAuthor,
   createPost,
   deletePost,
   updatePost,
