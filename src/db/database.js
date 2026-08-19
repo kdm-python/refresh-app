@@ -1,27 +1,17 @@
+const path = require("path");
 const Database = require("better-sqlite3");
+const createSchema = require("./schema");
 
-const db = new Database("data/users.db");
+const DEFAULT_DB_PATH = path.resolve(__dirname, "../../data/users.db");
 
-db.prepare(
-  `
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE,
-    email TEXT NOT NULL UNIQUE
-  )
-`,
-).run();
+const createDatabase = (dbPath = DEFAULT_DB_PATH) => {
+  const db = new Database(dbPath);
+  createSchema(db);
+  return db;
+};
 
-db.prepare(
-  `
-  CREATE TABLE IF NOT EXISTS posts (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    content TEXT NOT NULL,
-    authorId INTEGER NOT NULL,
-    FOREIGN KEY (authorId) REFERENCES users(id) ON DELETE cascade
-  )
-`,
-).run();
+const db = createDatabase(DEFAULT_DB_PATH);
+db.createDatabase = createDatabase;
 
 module.exports = db;
+module.exports.createDatabase = createDatabase;
